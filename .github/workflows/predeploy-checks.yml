@@ -1,0 +1,28 @@
+# Zero Track Sec: pre-deploy checks. Educational example. Run only on your own projects.
+name: predeploy-checks
+on: [push, pull_request]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+
+      # 1) Secret scan (Gitleaks)
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # 2) Dependency check (OWASP Dependency-Check)
+      - uses: dependency-check/Dependency-Check_Action@main
+        with:
+          project: app
+          path: .
+          format: HTML
+          args: --failOnCVSS 7
+
+      # 3) Block files that must never ship
+      - name: Forbidden files
+        run: |
+          found=$(git ls-files | grep -E '(^|/)\.env(\..*)?$|\.sql$|\.bak$|\.pem$' || true)
+          if [ -n "$found" ]; then echo "Forbidden files in repo:"; echo "$found"; exit 1; fi
