@@ -19,7 +19,7 @@ jobs:
           project: app
           path: .
           format: HTML
-          args: --failOnCVSS 7
+          args: --failOnCVSS=7
 
       # 3) Block files that must never ship
       - name: Forbidden files
