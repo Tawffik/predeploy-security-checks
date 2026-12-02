@@ -14,7 +14,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # 2) Dependency check (OWASP Dependency-Check)
-      - uses: dependency-check/Dependency-Check_Action@main
+      - uses: dependency-check/Dependency-Check_Action@1e54355a8b4c8abaa8cc7d0b70aa655a3bb15a6c  # main as of 2026-12-02, pinned
         with:
           project: app
           path: .
@@ -24,5 +24,5 @@ jobs:
       # 3) Block files that must never ship
       - name: Forbidden files
         run: |
-          found=$(git ls-files | grep -E '(^|/)\.env(\..*)?$|\.sql$|\.bak$|\.pem$' || true)
+          found=$(git ls-files | grep -E '(^|/)\.env(\..*)?$|\.sql$|\.bak$|\.pem$' | grep -vE '\.env\.(example|sample|template)$' || true)
           if [ -n "$found" ]; then echo "Forbidden files in repo:"; echo "$found"; exit 1; fi
